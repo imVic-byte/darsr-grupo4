@@ -1,0 +1,20 @@
+# Endurecimiento Apache 2.4 — Empresa INKA Grupo 4 (Remediación H-G4-07, H-G4-08, H-G4-09, H-G4-11)
+Options -Indexes -MultiViews
+ServerSignature Off
+
+# Bloqueo estricto de archivos de configuración interna, respaldos, volcados SQL y secretos
+<FilesMatch "(^config\.php$|^\.|\.(bak|old|orig|save|swp|sql|env|ini|log|sh|inc|md)$)">
+    Require all denied
+</FilesMatch>
+
+# Cabeceras defensivas de respaldo a nivel servidor web
+<IfModule mod_headers.c>
+    Header always unset X-Powered-By
+    Header unset X-Powered-By
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "DENY"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "geolocation=(), camera=(), microphone=()"
+    Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+    Header always set Content-Security-Policy "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+</IfModule>
