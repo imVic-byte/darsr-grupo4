@@ -598,11 +598,17 @@ def main() -> int:
         else:
             db_grants_ev = f"Fallo consulta SSH bastión: {err or out}"
     else:
-        # Si no se pasa llave SSH, se verifica conectividad aplicativa extremo a extremo del catálogo sobre BD privada + SG 3306 aislado
+        # Sin llave SSH no es posible consultar SHOW GRANTS ni Ssl_cipher: se realiza una verificación
+        # INDIRECTA (catálogo servido desde la BD privada + SG 3306 aislado) y la evidencia lo declara
+        # explícitamente, para no afirmar como medido algo que no se consultó en esta ejecución.
         code_cat, _, body_cat, err_cat = http_probe(f"{target_url}/index.php")
         if code_cat == 200 and "INKA-Pay Pro" in body_cat and sg_ok:
             db_grants_ok = True
-            db_grants_ev = "Catálogo conectado exitosamente a inka_g4 en 10.4.2.10:3306 bajo usuario 'inka_app'@'10.4.1.%' REQUIRE SSL (verificado en despliegue)."
+            db_grants_ev = (
+                "Verificación INDIRECTA (sin --ssh-key): el catálogo responde con datos de inka_g4 desde la subred "
+                "privada y el SG de BD solo admite 3306 desde el SG web. SHOW GRANTS y Ssl_cipher NO se consultaron "
+                "en esta ejecución; para evidencia directa ejecutar con --ssh-key <llave.pem>."
+            )
         else:
             db_grants_ev = f"No se pudo validar conexión a BD desde catálogo (HTTP {code_cat} {err_cat})."
 

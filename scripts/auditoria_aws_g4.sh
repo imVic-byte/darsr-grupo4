@@ -28,7 +28,22 @@ echo " -> POST sin CSRF          : HTTP $(curl -s -o /dev/null -w '%{http_code}'
 if command -v nmap >/dev/null 2>&1; then
     echo "[3/4] Escaneando puertos expuestos con Nmap (80, 443, 22, 3306)..."
     nmap -Pn -p 80,443,22,3306 "$TARGET_HOST"
+else
+    # Respaldo sin Nmap (p. ej. equipos de sala o Git Bash en Windows): intento TCP directo con /dev/tcp
+    echo "[3/4] Nmap no disponible: probando puertos con conexión TCP directa (bash /dev/tcp)..."
+    for PORT in 80 443 22 3306; do
+        if timeout 4 bash -c "exec 3<>/dev/tcp/$TARGET_HOST/$PORT" 2>/dev/null; then
+            echo " -> $PORT/tcp : ABIERTO"
+        else
+            echo " -> $PORT/tcp : CERRADO/FILTRADO"
+        fi
+    done
 fi
 
 echo "[4/4] Ejecutando motor completo Compliance-as-Code (16 pruebas -> JSON)..."
-python3 "$(dirname "$0")/auditoria_aws_g4.py" --target "$TARGET_URL" --region "$AWS_REGION"
+# Si se define SSH_KEY, el motor consulta SHOW GRANTS y Ssl_cipher en MariaDB (evidencia directa de CHK-DB-GRANTS)
+EXTRA_ARGS=()
+if [ -n "${SSH_KEY:-}" ]; then
+    EXTRA_ARGS+=(--ssh-key "$SSH_KEY")
+fi
+python3 "$(dirname "$0")/auditoria_aws_g4.py" --target "$TARGET_URL" --region "$AWS_REGION" ${EXTRA_ARGS[@]+"${EXTRA_ARGS[@]}"}

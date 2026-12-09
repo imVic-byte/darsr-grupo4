@@ -72,6 +72,14 @@ darsr-grupo4/
 python scripts/auditoria_aws_g4.py --target https://inka-g4.imvic.cl --region us-east-1 --output data/resultado-auditoria-g4.json
 ```
 
+### Opciones del motor y wrapper Bash
+- `--ssh-key <llave.pem>`: consulta `SHOW GRANTS` y `Ssl_cipher` en MariaDB vía SSH bastión (evidencia **directa** de `CHK-DB-GRANTS`). Sin esta opción, ese control se valida de forma **indirecta** y la evidencia lo indica explícitamente.
+- `--sync-admin-ip`: actualiza la regla SSH `22/TCP` de `inka-sg-web-g4` a la IP `/32` actual del administrador.
+- Wrapper rápido (Linux, macOS o Git Bash en Windows). Si `nmap` no está instalado, prueba los puertos 80/443/22/3306 con conexión TCP directa:
+```bash
+SSH_KEY=../inka-key-g4.pem bash scripts/auditoria_aws_g4.sh https://inka-g4.imvic.cl
+```
+
 ### Comandos rápidos de comprobación en tiempo real durante la defensa
 ```bash
 # 1. Comprobar que el puerto 3306 (MariaDB) es inaccesible desde Internet
