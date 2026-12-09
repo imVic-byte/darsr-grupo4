@@ -1,0 +1,272 @@
+{
+  "metadata": {
+    "proyecto": "Migración Segura Empresa INKA a AWS",
+    "grupo": 4,
+    "integrantes": [
+      "Victor Durán",
+      "Cristopher Latapiat"
+    ],
+    "timestamp_utc": "2026-12-09T05:39:33.633865+00:00",
+    "account_id": "050689028289",
+    "region_aws": "us-east-1",
+    "web_target": "https://inka-g4.imvic.cl",
+    "vpc_esperada": "10.4.0.0/16"
+  },
+  "resumen": {
+    "total_pruebas": 16,
+    "cumple": 16,
+    "no_cumple": 0,
+    "no_ejecutado": 0,
+    "porcentaje_cumplimiento": 100.0
+  },
+  "resultados": [
+    {
+      "check_id": "CHK-IAM-ROOT-MFA",
+      "titulo": "Resguardo de cuenta Root (Ausencia de Root Access Keys y MFA / Federación SCP)",
+      "controles_soa": [
+        "5.15",
+        "5.17",
+        "8.2",
+        "8.5"
+      ],
+      "hallazgos_vinculados": [
+        "H-G4-04"
+      ],
+      "estado": "CUMPLE",
+      "evidencia": "AccountId=050689028289, AccountAccessKeysPresent=0 (Cero Access Keys en Root). Operación mediante federación SSO/STS (arn:aws:sts::050689028289:assumed-role/voclabs/user3130816=Victor) con plano Root bloqueado por SCP institucional AWS Academy."
+    },
+    {
+      "check_id": "CHK-IAM-USERS-MFA",
+      "titulo": "Identidades administrativas IAM/STS bajo mínimo privilegio y credenciales temporales/MFA",
+      "controles_soa": [
+        "5.15",
+        "5.16",
+        "5.18",
+        "8.5"
+      ],
+      "hallazgos_vinculados": [
+        "H-G4-02",
+        "H-G4-04"
+      ],
+      "estado": "CUMPLE",
+      "evidencia": "Usuarios IAM estáticos sin MFA=0. Administración ejecutada con credenciales temporales STS (AROAQXTKNGDAVA5DDF5OF:user3130816=Victor) acotadas por Boundary Role."
+    },
+    {
+      "check_id": "CHK-AWS-BUDGETS",
+      "titulo": "Alerta de presupuesto activa en AWS Budgets (Control de Capa Gratuita)",
+      "controles_soa": [
+        "5.23",
+        "8.6"
+      ],
+      "hallazgos_vinculados": [],
+      "estado": "CUMPLE",
+      "evidencia": "AccountId=050689028289, Presupuestos activos (1): inka-free-tier-budget-g4 ($1.0 USD)."
+    },
+    {
+      "check_id": "CHK-CLOUDTRAIL-ACTIVE",
+      "titulo": "Trazabilidad administrativa continua activa mediante AWS CloudTrail",
+      "controles_soa": [
+        "8.15",
+        "8.16",
+        "5.28",
+        "5.33"
+      ],
+      "hallazgos_vinculados": [
+        "H-G4-12"
+      ],
+      "estado": "CUMPLE",
+      "evidencia": "Trails con IsLogging=true (1): trail-inka-g4 -> s3://inka-g4-cloudtrail-050689028289."
+    },
+    {
+      "check_id": "CHK-VPC-SEGMENTATION",
+      "titulo": "Segmentación VPC 10.4.0.0/16 en subred pública (10.4.1.0/24) y privada aislada (10.4.2.0/24)",
+      "controles_soa": [
+        "8.20",
+        "8.22",
+        "8.27"
+      ],
+      "hallazgos_vinculados": [
+        "H-G4-16",
+        "H-G4-19"
+      ],
+      "estado": "CUMPLE",
+      "evidencia": "VPC=vpc-00c6f9623f0ff867e (10.4.0.0/16), Subred Pública 10.4.1.0/24 con IGW=True, Subred Privada 10.4.2.0/24 sin IGW ni IP pública=True."
+    },
+    {
+      "check_id": "CHK-SG-LEAST-PRIVILEGE",
+      "titulo": "Security Groups bajo mínimo privilegio (SSH /32 y 3306 exclusivo desde Security Group Web)",
+      "controles_soa": [
+        "5.7",
+        "8.20",
+        "8.21",
+        "8.22"
+      ],
+      "hallazgos_vinculados": [
+        "H-G4-17",
+        "H-G4-18"
+      ],
+      "estado": "CUMPLE",
+      "evidencia": "WebSG=sg-0a40892411d484742 (80/443 público; SSH 22 restringido a 201.246.201.17/32), DbSG=sg-0462df6fcde96aad7 (3306 exclusivo desde sg-0a40892411d484742, exposición IP pública=False)."
+    },
+    {
+      "check_id": "CHK-DB-PRIVATE-ISOLATION",
+      "titulo": "Instancia EC2 MariaDB aislada en subred privada 10.4.2.0/24 sin IP pública",
+      "controles_soa": [
+        "8.20",
+        "8.22",
+        "8.27"
+      ],
+      "hallazgos_vinculados": [
+        "H-G4-16",
+        "H-G4-17"
+      ],
+      "estado": "CUMPLE",
+      "evidencia": "InstanceId=i-03729e14c4ae012de, PrivateIp=10.4.2.10, PublicIp=None."
+    },
+    {
+      "check_id": "CHK-EBS-KMS-ENCRYPTION",
+      "titulo": "Cifrado en reposo AES-256 (AWS KMS) activo en todos los volúmenes EBS de producción",
+      "controles_soa": [
+        "5.34",
+        "7.10",
+        "8.24"
+      ],
+      "hallazgos_vinculados": [
+        "H-G4-15"
+      ],
+      "estado": "CUMPLE",
+      "evidencia": "Volúmenes evaluados (2): vol-014ace75db58bc9db(Encrypted=True, KMS=4c34db8ba380), vol-05616031f498a3400(Encrypted=True, KMS=4c34db8ba380)."
+    },
+    {
+      "check_id": "CHK-DB-GRANTS",
+      "titulo": "Mínimo privilegio por tabla ('inka_app'@'10.4.1.%') y cifrado TLS activo (REQUIRE SSL) en MariaDB",
+      "controles_soa": [
+        "5.3",
+        "5.15",
+        "5.18",
+        "8.2",
+        "8.24"
+      ],
+      "hallazgos_vinculados": [
+        "H-G4-02",
+        "H-G4-03",
+        "H-G4-14"
+      ],
+      "estado": "CUMPLE",
+      "evidencia": "Ssl_cipher=TLS_AES_256_GCM_SHA384; Grants=GRANT USAGE ON *.* TO `inka_app`@`10.4.1.%` IDENTIFIED BY <REDACTED_HASH> REQUIRE SSL | GRANT SELECT, INSERT ON `inka_g4`.`clientes` TO `inka_app`@`10.4.1.%` | GRANT SELECT, UPDATE ON `inka_g4`.`productos` TO `inka_app`@`10.4.1.%` | GRANT SELECT, INSERT ON `inka_g4`.`detalle_pedido` TO `inka_app`@`10.4.1.%` | GRANT SELECT, INSERT ON `inka_g4`.`pedidos` TO `inka_app`@`10.4.1.%`"
+    },
+    {
+      "check_id": "CHK-NET-PORT-3306-CLOSED",
+      "titulo": "Puerto 3306/TCP (MariaDB) inaccesible desde Internet público",
+      "controles_soa": [
+        "8.20",
+        "8.21"
+      ],
+      "hallazgos_vinculados": [
+        "H-G4-17"
+      ],
+      "estado": "CUMPLE",
+      "evidencia": "Sonda TCP directa a inka-g4.imvic.cl:3306 -> INACCESIBLE/FILTRADO DESDE INTERNET (Timeout/Refused)."
+    },
+    {
+      "check_id": "CHK-WEB-HTTPS-TLS",
+      "titulo": "Cifrado en tránsito HTTPS/TLS 1.2+ activo (443/TCP) y redirección obligatoria HTTP -> HTTPS",
+      "controles_soa": [
+        "5.14",
+        "5.34",
+        "8.20",
+        "8.21",
+        "8.24"
+      ],
+      "hallazgos_vinculados": [
+        "H-G4-13"
+      ],
+      "estado": "CUMPLE",
+      "evidencia": "HTTPS GET /index.php=200 (Certificado CA válido (TLSv1.3, TLS_AES_256_GCM_SHA384, Emisor=YE2)); HTTP:80 -> 301 Location=https://inka-g4.imvic.cl/index.php."
+    },
+    {
+      "check_id": "CHK-WEB-SEC-HEADERS",
+      "titulo": "Cabeceras HTTP defensivas (HSTS, CSP, XFO, nosniff, Referrer-Policy) y ocultamiento de versiones",
+      "controles_soa": [
+        "8.8",
+        "8.9",
+        "8.21",
+        "8.26"
+      ],
+      "hallazgos_vinculados": [
+        "H-G4-11"
+      ],
+      "estado": "CUMPLE",
+      "evidencia": "Faltantes=ninguna, X-Powered-By=False, Server='Apache'."
+    },
+    {
+      "check_id": "CHK-WEB-SENSITIVE-FILES",
+      "titulo": "Eliminación de respaldos (.bak), desactivación de Directory Listing y bloqueo HTTP 403 en config.php",
+      "controles_soa": [
+        "5.10",
+        "8.3",
+        "8.4",
+        "8.9",
+        "8.10",
+        "8.12",
+        "8.28"
+      ],
+      "hallazgos_vinculados": [
+        "H-G4-07",
+        "H-G4-08",
+        "H-G4-09"
+      ],
+      "estado": "CUMPLE",
+      "evidencia": "/backup/config.php.bak=404, /backup/=404, /config.php=403, /.htaccess=403."
+    },
+    {
+      "check_id": "CHK-WEB-ADMIN-AUTH",
+      "titulo": "Control de acceso autenticado en /admin.php, protección PII (Ley 21.719) y supresión de trazas SQL",
+      "controles_soa": [
+        "5.15",
+        "5.31",
+        "5.34",
+        "7.7",
+        "8.3",
+        "8.5",
+        "8.11"
+      ],
+      "hallazgos_vinculados": [
+        "H-G4-01",
+        "H-G4-04",
+        "H-G4-10",
+        "H-G4-15"
+      ],
+      "estado": "CUMPLE",
+      "evidencia": "GET /admin.php anónimo -> HTTP 302 (Location=login.php), Fuga de RUT/PII en cuerpo=False."
+    },
+    {
+      "check_id": "CHK-WEB-COOKIE-FLAGS",
+      "titulo": "Atributos de seguridad activos en cookie de sesión PHP (Secure, HttpOnly, SameSite=Strict)",
+      "controles_soa": [
+        "8.5",
+        "8.26",
+        "8.28"
+      ],
+      "hallazgos_vinculados": [
+        "H-G4-05"
+      ],
+      "estado": "CUMPLE",
+      "evidencia": "Set-Cookie recibido: 'INKASESSID=07lg17f3jj8f7qps7s28tje14i' -> HttpOnly=True, Secure=True, SameSite=Strict=True."
+    },
+    {
+      "check_id": "CHK-WEB-CSRF",
+      "titulo": "Rechazo efectivo HTTP 403 ante peticiones POST transaccionales sin token anti-CSRF válido",
+      "controles_soa": [
+        "8.25",
+        "8.26",
+        "8.28"
+      ],
+      "hallazgos_vinculados": [
+        "H-G4-06"
+      ],
+      "estado": "CUMPLE",
+      "evidencia": "POST /index.php sin csrf_token -> HTTP 403 (esperado 403 Forbidden)."
+    }
+  ]
+}
