@@ -1,0 +1,9 @@
+# Secretos y llaves privadas (nunca versionar)
+*.pem
+*.key
+*.env
+!*.env.example
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
